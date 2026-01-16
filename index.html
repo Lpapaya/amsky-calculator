@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AMSKY 砂型3D打印测算器 V2.0</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AMSKY测算器">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Android Meta Tags -->
+    <meta name="theme-color" content="#f97316">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            font-family: "Microsoft YaHei", "Heiti SC", "PingFang SC", sans-serif;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f97316;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f97316;
+            cursor: pointer;
+            border: none;
+        }
+        .machine-card {
+            transition: all 0.3s ease;
+        }
+        .machine-card:hover {
+            transform: translateY(-2px);
+        }
+        .machine-card.active {
+            border-color: #f97316;
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        amsky: {
+                            orange: '#f97316',
+                            dark: '#0f172a',
+                            card: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-amsky-orange mb-2">AMSKY 砂型 3D 打印效能与成本测算器</h1>
+            <p class="text-gray-400 text-lg">V2.0 八方云专业版</p>
+            <p class="text-gray-500 text-sm mt-2">联系我们: spapaya@gmail.com</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Panel: Controls -->
+            <div class="space-y-6">
+                <!-- Machine Selection -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                        机型选择
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button class="machine-card bg-slate-800 border-2 border-slate-700 rounded-lg p-4 text-left cursor-pointer hover:border-amsky-orange" data-machine="s1800" onclick="selectMachine('s1800')">
+                            <h3 class="font-bold text-amsky-orange text-lg mb-2">S 1800</h3>
+                            <p class="text-sm text-gray-400">经济型</p>
+                            <p class="text-xs text-gray-500 mt-2">1800×1000×730mm</p>
+                            <p class="text-xs text-gray-500">20.0秒/层</p>
+                        </button>
+                        <button class="machine-card bg-slate-800 border-2 border-slate-700 rounded-lg p-4 text-left cursor-pointer hover:border-amsky-orange" data-machine="t1812" onclick="selectMachine('t1812')">
+                            <h3 class="font-bold text-amsky-orange text-lg mb-2">T 1812</h3>
+                            <p class="text-sm text-gray-400">T系列</p>
+                            <p class="text-xs text-gray-500 mt-2">1800×1200×730mm</p>
+                            <p class="text-xs text-gray-500">18.0秒/层</p>
+                        </button>
+                        <button class="machine-card bg-slate-800 border-2 border-slate-700 rounded-lg p-4 text-left cursor-pointer hover:border-amsky-orange" data-machine="bths2515" onclick="selectMachine('bths2515')">
+                            <h3 class="font-bold text-amsky-orange text-lg mb-2">BTHS 2515</h3>
+                            <p class="text-sm text-gray-400">旗舰型</p>
+                            <p class="text-xs text-gray-500 mt-2">2500×1500×1000mm</p>
+                            <p class="text-xs text-gray-500">16.5秒/层</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Machine Parameters -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        设备参数
+                    </h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">长度 X (mm)</label>
+                            <input type="number" id="lengthX" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="2500" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">宽度 Y (mm)</label>
+                            <input type="number" id="widthY" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="1500" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">高度 Z (mm)</label>
+                            <input type="number" id="heightZ" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="1000" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">打印速度 (秒/层)</label>
+                            <input type="number" id="printSpeed" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="16.5" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">层厚 (mm)</label>
+                            <input type="number" id="layerHeight" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="0.3" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">日工作时长 (小时)</label>
+                            <input type="number" id="dailyHours" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="24" onchange="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">月工作天数</label>
+                            <input type="number" id="monthlyDays" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="30" onchange="calculate()">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm text-gray-400 mb-2">排箱率: <span id="packingRateValue" class="text-amsky-orange font-bold">40%</span></label>
+                        <input type="range" id="packingRate" min="30" max="85" value="40" class="w-full" oninput="updatePackingRate(); calculate()">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>30%</span>
+                            <span>85%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Production Requirements -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        生产需求
+                    </h2>
+                    <div class="space-y-4">
+                        <!-- 模式切换 -->
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">计算模式</label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center">
+                                    <input type="radio" name="calcMode" value="cast" checked class="mr-2" onchange="toggleCalculationMode()">
+                                    <span>按铸件计算</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="calcMode" value="sand" class="mr-2" onchange="toggleCalculationMode()">
+                                    <span>按砂型计算</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 铸件输入 -->
+                        <div id="castInputDiv">
+                            <label class="block text-sm text-gray-400 mb-1">铸件月产量 (吨/月)</label>
+                            <input type="number" id="castProduction" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="100" onchange="calculate()">
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-400 mb-2">铸件材质/砂铁比</label>
+                                <select id="materialType" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" onchange="calculate()">
+                                    <option value="3">铸铁 (3:1)</option>
+                                    <option value="4">铸钢 (4:1)</option>
+                                    <option value="5">铝合金 (5:1)</option>
+                                    <option value="6">复杂件 (6:1)</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <div id="customRatioDiv" class="mt-2 hidden">
+                                <label class="block text-sm text-gray-400 mb-1">自定义砂铁比</label>
+                                <input type="number" id="customRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="3" onchange="calculate()">
+                            </div>
+                        </div>
+
+                        <!-- 砂型输入 -->
+                        <div id="sandInputDiv" class="hidden">
+                            <label class="block text-sm text-gray-400 mb-1">砂型月产量 (吨/月)</label>
+                            <input type="number" id="sandProduction" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="300" onchange="calculate()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Material Cost -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        材料成本参数
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">原砂单价 (元/吨)</label>
+                                <input type="number" id="sandPrice" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="700" onchange="calculate()">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">树脂单价 (元/吨)</label>
+                                <input type="number" id="resinPrice" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="19000" onchange="calculate()">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">固化剂单价 (元/吨)</label>
+                                <input type="number" id="hardenerPrice" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="16000" onchange="calculate()">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">树脂加入量 (%)</label>
+                                <input type="number" id="resinRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="1.8" onchange="calculate()">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">固化剂加入量 (%)</label>
+                                <input type="number" id="hardenerRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="30" onchange="calculate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">新砂补充比例: <span id="newSandRatioValue" class="text-amsky-orange font-bold">50%</span></label>
+                            <input type="range" id="newSandRatio" min="10" max="100" value="50" class="w-full" oninput="updateNewSandRatio(); calculate()">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>10%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results Dashboard -->
+            <div class="space-y-6">
+                <!-- Results Cards -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        计算结果
+                    </h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-800 rounded-lg p-4">
+                            <p class="text-sm text-gray-400 mb-1">月需砂型总量</p>
+                            <p class="text-2xl font-bold text-white"><span id="sandDemand">400</span> <span class="text-sm text-gray-400">吨</span></p>
+                        </div>
+                        <div class="bg-slate-800 rounded-lg p-4">
+                            <p class="text-sm text-gray-400 mb-1">单机月产能</p>
+                            <p class="text-2xl font-bold text-white"><span id="singleCapacity">0</span> <span class="text-sm text-gray-400">吨</span></p>
+                        </div>
+                        <div class="bg-slate-800 rounded-lg p-4">
+                            <p class="text-sm text-gray-400 mb-1">每小时打印效率</p>
+                            <p class="text-2xl font-bold text-white"><span id="hourlyEfficiency">0</span> <span class="text-sm text-gray-400">升/小时</span></p>
+                        </div>
+                        <div class="bg-slate-800 rounded-lg p-4">
+                            <p class="text-sm text-gray-400 mb-1">所需设备数量</p>
+                            <p class="text-3xl font-bold text-amsky-orange"><span id="machineCount">0</span> <span class="text-lg text-gray-400">台</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cost Result -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        成本分析
+                    </h2>
+                    <div class="bg-slate-800 rounded-lg p-4">
+                        <p class="text-sm text-gray-400 mb-1">每公斤砂型总成本</p>
+                        <p class="text-4xl font-bold text-green-400">¥ <span id="costPerKg">0.00</span></p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4">产能供需对比</h2>
+                    <div class="h-64">
+                        <canvas id="capacityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4">每小时打印效率</h2>
+                    <div class="h-64">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-amsky-card rounded-lg p-6 shadow-xl">
+                    <h2 class="text-xl font-semibold text-amsky-orange mb-4">每公斤砂型成本构成</h2>
+                    <div class="h-64">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <p class="text-gray-400 text-sm">砂子成本</p>
+                            <p class="text-amsky-orange font-bold text-lg">¥<span id="sandCostDisplay">0.00</span></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-sm">树脂成本</p>
+                            <p class="text-amsky-orange font-bold text-lg">¥<span id="resinCostDisplay">0.00</span></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-sm">固化剂成本</p>
+                            <p class="text-amsky-orange font-bold text-lg">¥<span id="hardenerCostDisplay">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            <p>AMSKY 砂型 3D 打印效能与成本测算器 V2.0 八方云专业版</p>
+            <p class="mt-1">支持 BTHS 2515、S 1800、T 1812 三款机型</p>
+        </footer>
+    </div>
+
+    <script>
+        // Machine presets
+        const machines = {
+            bths2515: {
+                name: 'BTHS 2515',
+                x: 2500,
+                y: 1500,
+                z: 1000,
+                speed: 16.5
+            },
+            s1800: {
+                name: 'S 1800',
+                x: 1800,
+                y: 1000,
+                z: 730,
+                speed: 20.0
+            },
+            t1812: {
+                name: 'T 1812',
+                x: 1800,
+                y: 1200,
+                z: 730,
+                speed: 18.0
+            }
+        };
+
+        let capacityChart, costChart, efficiencyChart;
+        let selectedMachine = 's1800';
+
+        // Initialize charts
+        function initCharts() {
+            const capacityCtx = document.getElementById('capacityChart').getContext('2d');
+            capacityChart = new Chart(capacityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['月度需求', '配置产能'],
+                    datasets: [{
+                        label: '产能 (吨)',
+                        data: [0, 0],
+                        backgroundColor: [
+                            'rgba(249, 115, 22, 0.6)',
+                            'rgba(34, 197, 94, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(249, 115, 22, 1)',
+                            'rgba(34, 197, 94, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const costCtx = document.getElementById('costChart').getContext('2d');
+            costChart = new Chart(costCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['砂子成本', '树脂成本', '固化剂成本'],
+                    datasets: [{
+                        data: [33.3, 33.3, 33.3],
+                        backgroundColor: [
+                            'rgba(249, 115, 22, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(59, 130, 246, 0.8)'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#1e293b'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+
+            const efficiencyCtx = document.getElementById('efficiencyChart').getContext('2d');
+            efficiencyChart = new Chart(efficiencyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['每小时打印效率'],
+                    datasets: [{
+                        label: '打印效率 (升/小时)',
+                        data: [0],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            },
+                            title: {
+                                display: true,
+                                text: '升/小时',
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Select machine
+        function selectMachine(machineId) {
+            selectedMachine = machineId;
+            const machine = machines[machineId];
+
+            // Update inputs
+            document.getElementById('lengthX').value = machine.x;
+            document.getElementById('widthY').value = machine.y;
+            document.getElementById('heightZ').value = machine.z;
+            document.getElementById('printSpeed').value = machine.speed;
+
+            // Update active state
+            document.querySelectorAll('.machine-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-machine="${machineId}"]`).classList.add('active');
+
+            calculate();
+        }
+
+        // Update slider displays
+        function updatePackingRate() {
+            const value = document.getElementById('packingRate').value;
+            document.getElementById('packingRateValue').textContent = value + '%';
+        }
+
+        function updateNewSandRatio() {
+            const value = document.getElementById('newSandRatio').value;
+            document.getElementById('newSandRatioValue').textContent = value + '%';
+        }
+
+        // Toggle calculation mode
+        function toggleCalculationMode() {
+            const modeInput = document.querySelector('input[name="calcMode"]:checked');
+            if (!modeInput) return;
+
+            const mode = modeInput.value;
+            const castDiv = document.getElementById('castInputDiv');
+            const sandDiv = document.getElementById('sandInputDiv');
+
+            if (mode === 'cast') {
+                castDiv.classList.remove('hidden');
+                sandDiv.classList.add('hidden');
+            } else {
+                castDiv.classList.add('hidden');
+                sandDiv.classList.remove('hidden');
+            }
+            calculate();
+        }
+
+        // Main calculation function
+        function calculate() {
+            // Get calculation mode
+            const modeInput = document.querySelector('input[name="calcMode"]:checked');
+            const mode = modeInput ? modeInput.value : 'cast';
+            let sandDemand;
+
+            if (mode === 'cast') {
+                // 按铸件计算: 砂型需求 = 铸件产量 × 砂铁比
+                const castProduction = parseFloat(document.getElementById('castProduction').value) || 0;
+                const materialType = document.getElementById('materialType').value;
+                let sandIronRatio = parseFloat(materialType);
+
+                if (materialType === 'custom') {
+                    sandIronRatio = parseFloat(document.getElementById('customRatio').value) || 3;
+                    document.getElementById('customRatioDiv').classList.remove('hidden');
+                } else {
+                    document.getElementById('customRatioDiv').classList.add('hidden');
+                }
+
+                sandDemand = castProduction * sandIronRatio;
+            } else {
+                // 按砂型计算: 直接使用砂型月产量
+                sandDemand = parseFloat(document.getElementById('sandProduction').value) || 0;
+            }
+
+            // Machine parameters
+            const lengthX = parseFloat(document.getElementById('lengthX').value) || 0;
+            const widthY = parseFloat(document.getElementById('widthY').value) || 0;
+            const heightZ = parseFloat(document.getElementById('heightZ').value) || 0;
+            const printSpeed = parseFloat(document.getElementById('printSpeed').value) || 0;
+            const layerHeight = parseFloat(document.getElementById('layerHeight').value) || 0.3;
+            const dailyHours = parseFloat(document.getElementById('dailyHours').value) || 0;
+            const monthlyDays = parseFloat(document.getElementById('monthlyDays').value) || 0;
+            const packingRate = parseFloat(document.getElementById('packingRate').value) / 100;
+
+            // Material cost parameters
+            const sandPrice = parseFloat(document.getElementById('sandPrice').value) || 0;
+            const resinPrice = parseFloat(document.getElementById('resinPrice').value) || 0;
+            const hardenerPrice = parseFloat(document.getElementById('hardenerPrice').value) || 0;
+            const resinRatio = parseFloat(document.getElementById('resinRatio').value) / 100;
+            const hardenerRatio = parseFloat(document.getElementById('hardenerRatio').value) / 100;
+            const newSandRatio = parseFloat(document.getElementById('newSandRatio').value) / 100;
+
+            // Calculate machine capacity
+            const volumePerLayer = (lengthX * widthY * (layerHeight / 1000)) / 1000000; // m³
+            const layersPerHour = 3600 / printSpeed;
+            const hourlyCapacity = volumePerLayer * layersPerHour; // m³/hour
+            const hourlyCapacityLiters = hourlyCapacity * 1000; // 升/小时
+            const sandDensity = 1.5; // tons/m³
+            const singleMachineCapacity = hourlyCapacity * dailyHours * monthlyDays * sandDensity * packingRate; // tons/month
+
+            // Calculate required machines
+            const requiredMachines = singleMachineCapacity > 0 ? Math.ceil(sandDemand / singleMachineCapacity) : 0;
+            const totalCapacity = requiredMachines * singleMachineCapacity;
+
+            // Calculate material costs (per ton)
+            const sandCostPerTon = 1 * newSandRatio * sandPrice;
+            const resinCostPerTon = 1 * resinRatio * resinPrice;
+            const hardenerCostPerTon = (1 * resinRatio) * hardenerRatio * hardenerPrice;
+            const totalCostPerTon = sandCostPerTon + resinCostPerTon + hardenerCostPerTon;
+            const costPerKg = totalCostPerTon / 1000;
+
+            // Update display
+            document.getElementById('sandDemand').textContent = sandDemand.toFixed(1);
+            document.getElementById('singleCapacity').textContent = singleMachineCapacity.toFixed(1);
+            document.getElementById('hourlyEfficiency').textContent = hourlyCapacityLiters.toFixed(1);
+            document.getElementById('machineCount').textContent = requiredMachines;
+            document.getElementById('costPerKg').textContent = costPerKg.toFixed(2);
+            document.getElementById('sandCostDisplay').textContent = (sandCostPerTon / 1000).toFixed(2);
+            document.getElementById('resinCostDisplay').textContent = (resinCostPerTon / 1000).toFixed(2);
+            document.getElementById('hardenerCostDisplay').textContent = (hardenerCostPerTon / 1000).toFixed(2);
+
+            // Update charts
+            capacityChart.data.datasets[0].data = [sandDemand, totalCapacity];
+            capacityChart.update();
+
+            efficiencyChart.data.datasets[0].data = [hourlyCapacityLiters];
+            efficiencyChart.update();
+
+            costChart.data.datasets[0].data = [sandCostPerTon, resinCostPerTon, hardenerCostPerTon];
+            costChart.update();
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            try {
+                initCharts();
+                selectMachine('s1800');
+                calculate();
+            } catch (error) {
+                console.error('初始化错误:', error);
+            }
+        });
+    </script>
+</body>
+</html>
