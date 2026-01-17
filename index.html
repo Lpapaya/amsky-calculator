@@ -83,7 +83,7 @@
     <div class="container mx-auto px-4 py-8 max-w-7xl">
         <!-- Header -->
         <header class="text-center mb-8">
-            <h1 class="text-3xl md:text-4xl font-bold text-amsky-orange mb-2">AMSKY 砂型 3D 打印效能与成本测算器</h1>
+            <h1 class="text-3xl md:text-4xl font-bold text-amsky-orange mb-2">八方云爱司凯3D砂型打印效能及成本测算</h1>
             <p class="text-gray-400 text-lg">V2.0 八方云专业版</p>
             <p class="text-gray-500 text-sm mt-2">联系我们: spapaya@gmail.com</p>
         </header>
@@ -251,8 +251,8 @@
                                 <input type="number" id="resinRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="1.8" onchange="calculate()">
                             </div>
                             <div>
-                                <label class="block text-sm text-gray-400 mb-1">固化剂加入量 (%)</label>
-                                <input type="number" id="hardenerRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="30" onchange="calculate()">
+                                <label class="block text-sm text-gray-400 mb-1">固化剂加入量 (‰)</label>
+                                <input type="number" id="hardenerRatio" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-amsky-orange focus:outline-none" value="5" onchange="calculate()">
                             </div>
                         </div>
                         <div>
@@ -611,7 +611,7 @@
             const resinPrice = parseFloat(document.getElementById('resinPrice').value) || 0;
             const hardenerPrice = parseFloat(document.getElementById('hardenerPrice').value) || 0;
             const resinRatio = parseFloat(document.getElementById('resinRatio').value) / 100;
-            const hardenerRatio = parseFloat(document.getElementById('hardenerRatio').value) / 100;
+            const hardenerRatio = parseFloat(document.getElementById('hardenerRatio').value) / 1000;
             const newSandRatio = parseFloat(document.getElementById('newSandRatio').value) / 100;
 
             // Calculate machine capacity
@@ -629,7 +629,7 @@
             // Calculate material costs (per ton)
             const sandCostPerTon = 1 * newSandRatio * sandPrice;
             const resinCostPerTon = 1 * resinRatio * resinPrice;
-            const hardenerCostPerTon = (1 * resinRatio) * hardenerRatio * hardenerPrice;
+            const hardenerCostPerTon = 1 * hardenerRatio * hardenerPrice;
             const totalCostPerTon = sandCostPerTon + resinCostPerTon + hardenerCostPerTon;
             const costPerKg = totalCostPerTon / 1000;
 
